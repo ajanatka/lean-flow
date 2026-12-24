@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -52,7 +53,7 @@ class CodexAdapterContractTest(unittest.TestCase):
         marketplace = json.loads(
             (ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
         )
-        self.assertEqual("1.3.1", manifest["version"])
+        self.assertEqual("1.3.2", manifest["version"])
         self.assertEqual(manifest["version"], claude_manifest["version"])
         self.assertEqual(manifest["version"], marketplace["plugins"][0]["version"])
 
@@ -300,6 +301,22 @@ class CodexAdapterContractTest(unittest.TestCase):
             "lf-code-review/references/review-output-template.md",
         ):
             self.assertTrue((SKILLS / relative_path).is_file(), relative_path)
+
+    def test_skills_that_name_agents_work_without_installed_roles(self) -> None:
+        """Codex has no installed lf-* roles, so each skill must point at the bundled file."""
+        plugin = ROOT / "plugins" / "lean-flow"
+        agents = {path.name.removesuffix(".agent.md") for path in (plugin / "agents").glob("*.agent.md")}
+        callers = 0
+        for skill in sorted((plugin / "skills").iterdir()):
+            text = "\n".join(path.read_text(encoding="utf-8") for path in skill.rglob("*.md"))
+            if not agents & set(re.findall(r"\blf-[a-z]+(?:-[a-z]+)*", text)):
+                continue
+            callers += 1
+            with self.subTest(skill=skill.name):
+                body = (skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("../../agents/<name>.agent.md", body)
+                self.assertTrue((skill / "../../agents").resolve().samefile(plugin / "agents"))
+        self.assertEqual(5, callers)
 
     def test_disposable_generation_never_mutates_live_homes(self) -> None:
         with tempfile.TemporaryDirectory() as fake_home, tempfile.TemporaryDirectory() as output:

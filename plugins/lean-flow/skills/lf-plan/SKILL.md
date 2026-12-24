@@ -14,6 +14,10 @@ argument-hint: "[optional: feature description, requirements doc path, plan path
 
 This workflow produces a durable implementation plan. It does **not** implement code, run tests, or learn from execution-time results. If the answer depends on changing code and seeing what happens, that belongs in `lf-work-lite`, not here.
 
+## Where the `lf-*` agents live
+
+Every `lf-*` agent this skill or its reference files name ships with the plugin as `../../agents/<name>.agent.md`, relative to this `SKILL.md`. If the host offers an agent with that name, launch it. If it doesn't (Codex has none installed by default), read the file and launch a default subagent with the text below its frontmatter as the instructions, then the task prompt. Never skip an agent because it isn't installed. If its file can't be read, name that agent in your report.
+
 ## Interaction Method
 
 When asking the user a question, use the platform's blocking question tool: `AskUserQuestion` in Claude Code (call `ToolSearch` with `select:AskUserQuestion` first if its schema isn't loaded), `request_user_input` in Codex, `ask_user` in Gemini, `ask_user` in Pi (requires the `pi-ask-user` extension). Fall back to numbered options in chat only when no blocking tool exists in the harness or the call errors (e.g., Codex edit modes) — not because a schema load is required. Never silently skip the question.

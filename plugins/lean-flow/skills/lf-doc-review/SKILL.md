@@ -8,6 +8,10 @@ argument-hint: "[mode:headless] [path/to/document.md]"
 
 Review requirements or plan documents through multi-persona analysis. Dispatches specialized reviewer agents in parallel, auto-applies `safe_auto` fixes, and routes remaining findings through a four-option interaction (per-finding walk-through, LFG, Append-to-Open-Questions, Report-only) for user decision.
 
+## Where the `lf-*` agents live
+
+Every `lf-*` agent this skill or its reference files name ships with the plugin as `../../agents/<name>.agent.md`, relative to this `SKILL.md`. If the host offers an agent with that name, launch it. If it doesn't (Codex has none installed by default), read the file and launch a default subagent with the text below its frontmatter as the instructions, then the task prompt. Never skip an agent because it isn't installed. If its file can't be read, name that agent in your report.
+
 ## Interactive mode rules
 
 - **Pre-load the platform question tool before any question fires.** In Claude Code, `AskUserQuestion` is a deferred tool — its schema is not available at session start. At the start of Interactive-mode work (before the routing question, per-finding walk-through questions, bulk-preview Proceed/Cancel, and Phase 5 terminal question), call `ToolSearch` with query `select:AskUserQuestion` to load the schema. Load it once, eagerly, at the top of the Interactive flow — do not wait for the first question site. On Codex, Gemini, and Pi this preload is not required.

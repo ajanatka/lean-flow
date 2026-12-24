@@ -8,6 +8,10 @@ argument-hint: "[blank to review current branch, or provide PR link]"
 
 Reviews code changes using dynamically selected reviewer personas. Spawns parallel sub-agents that return structured JSON, then merges and deduplicates findings into a single report.
 
+## Where the `lf-*` agents live
+
+Every `lf-*` agent this skill or its reference files name ships with the plugin as `../../agents/<name>.agent.md`, relative to this `SKILL.md`. If the host offers an agent with that name, launch it. If it doesn't (Codex has none installed by default), read the file and launch a default subagent with the text below its frontmatter as the instructions, then the task prompt. Never skip an agent because it isn't installed. If its file can't be read, name that agent in your report.
+
 ## When to Use
 
 - Before creating a PR
